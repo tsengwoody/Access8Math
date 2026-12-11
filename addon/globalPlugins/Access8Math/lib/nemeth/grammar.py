@@ -1,6 +1,7 @@
 import os
 
 from .utils import nemeth2symbol_with_priority
+from .levels import SUP_O, SUP_C, SUB_O, SUB_C, SCRIPT_COMMA
 
 
 BASE_DIR = os.path.dirname(__file__)
@@ -24,23 +25,25 @@ grammar = r"""
 		| "⠐" exp? "⠣⠫⠒⠒⠈⠕⠻" -> exp_vector
 		| "⠷⠠⠉⠰" exp? "⠐⠘" exp? "⠐⠾" -> exp_binom
 		| "⠐⠇⠊⠍⠩" exp? "⠀⠫⠕⠀" exp? "⠻" -> exp_limit
-		| BPUO "⠰" exp? "⠘" exp? "⠐" -> exp_subsup_symbol
-		| s "⠘" exp? "⠐" -> exp_sup
-		| s "⠰" exp? "⠐" -> exp_sub
+		| BPUO "{SUB_O}" exp? "{SUB_C}" "{SUP_O}" exp? "{SUP_C}" -> exp_subsup_symbol
+		| s "{SUB_O}" exp? "{SUB_C}" "{SUP_O}" exp? "{SUP_C}" -> exp_subsup
+		| s "{SUP_O}" exp? "{SUP_C}" "{SUB_O}" exp? "{SUB_C}" -> exp_supsub
+		| s "{SUP_O}" exp? "{SUP_C}" -> exp_sup
+		| s "{SUB_O}" exp? "{SUB_C}" -> exp_sub
 		| "⠐" s "⠩" exp? "⠣" exp? "⠻" -> exp_underover_symbol
 		| "⠐" exp? "⠩" exp? "⠻" -> exp_under
 		| "⠐" exp? "⠣" exp? "⠻" -> exp_over
 		| "⠐" exp? "⠩" exp? "⠣" s "⠻" -> exp_underover
-		| s "⠰" s -> exp_sub_simple
-		| s "⠘" s -> exp_sup_simple
 		| ("⠠")*"⠹" exp? ("⠠")*"⠌" exp? ("⠠")*"⠼" -> exp_frac
 		| NUMBER "⠸"("⠠")*"⠹" exp? ("⠠")*"⠌" exp? "⠸"("⠠")*"⠼" -> exp_mixed_number
 		| ("⠨")*"⠜" exp? ("⠨")*"⠻" -> exp_sqrt
 		| "⠣" exp? "⠜" exp? "⠻" -> exp_root
-	s: "⠷" exp? "⠾" -> exp_parenthesis
+	s: "⠷" exp "⠩" exp "⠾" -> exp_binom_nemeth
+		| "⠷" exp? "⠾" -> exp_parenthesis
 		| "⠈⠷" exp? "⠈⠾" -> exp_square_bracket
 		| "⠨⠷" exp? "⠨⠾" -> exp_curly_brace
 		| OPERAND -> operand
+		| "{SCRIPT_COMMA}" -> script_comma
 		| _const -> const
 	_const: NUMBER
 		| EN_LOWERCASE
@@ -56,6 +59,7 @@ grammar = r"""
 	SPACE: /⠀/
 	BPUO: /(⠨⠠⠎|⠮)/
 """.format(
+	SUP_O=SUP_O, SUP_C=SUP_C, SUB_O=SUB_O, SUB_C=SUB_C, SCRIPT_COMMA=SCRIPT_COMMA,
 	ens="|".join(data["letter"]),
 	numbers="|".join(data["number"]),
 	symbols="|".join(data["symbol"]),

@@ -51,6 +51,18 @@ class Nemeth2TexTransformer(Transformer):
 		items = self.curly_brace(items)
 		return items[0] + r"^" + items[1]
 
+	def exp_subsup(self, items):
+		items = self.curly_brace(items)
+		return items[0] + r"_" + items[1] + r"^" + items[2]
+
+	def exp_supsub(self, items):
+		# Non-simultaneous scripts (§14.11.2): the superscript is closer to the base
+		items = self.curly_brace(items)
+		return r"{" + items[0] + r"^" + items[1] + r"}_" + items[2]
+
+	def script_comma(self, items):
+		return ","
+
 	def exp_sub_simple(self, items):
 		items = self.curly_brace(items)
 		return items[0] + r"_" + items[1]
@@ -59,6 +71,9 @@ class Nemeth2TexTransformer(Transformer):
 		return r"\underset{" + items[1] + r"}{" + items[0] + r"}"
 
 	def exp_over(self, items):
+		# A bar above (MathCAT writes \bar as ⠐x⠣⠤⠻): use \bar, not a minus sign placed above
+		if items[1].strip() == "-":
+			return r"\bar{" + items[0] + r"}"
 		return r"\overset{" + items[1] + r"}{" + items[0] + r"}"
 
 	def exp_underover(self, items):
@@ -101,6 +116,10 @@ class Nemeth2TexTransformer(Transformer):
 
 	def exp_binom(self, items):
 		return r"\binom{" + items[1] + r"}{" + items[0] + "}"
+
+	def exp_binom_nemeth(self, items):
+		# Nemeth binomial coefficient ⠷n⠩k⠾ (also produced by MathCAT), upper part first
+		return r"\binom{" + items[0] + r"}{" + items[1] + "}"
 
 	def exp_limit(self, items):
 		return r"\lim_{{" + items[0] + r"} \to {" + items[1] + r"}}"
